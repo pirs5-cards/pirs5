@@ -50,7 +50,16 @@ h1 {
     font-size: 24px;
     font-weight: 600;
     line-height: 1.2;
-    margin: 0 0 16px;
+    margin: 0 0 24px;
+}
+
+.field-label {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.2;
+    margin-bottom: 14px;
+    color: #000000;
 }
 
 input {
@@ -72,12 +81,6 @@ input:focus {
 .color-section {
     margin-top: 24px;
     margin-bottom: 24px;
-}
-
-.color-label {
-    font-size: 14px;
-    font-weight: 500;
-    margin-bottom: 14px;
 }
 
 .color-options {
@@ -181,7 +184,11 @@ canvas {
 
     <div class="panel">
 
-        <h1>Имя получателя</h1>
+        <h1>Настрой меня</h1>
+
+        <label class="field-label" for="name">
+            Имя получателя
+        </label>
 
         <input
             id="name"
@@ -190,12 +197,11 @@ canvas {
             maxlength="50"
             autocomplete="off"
             placeholder="Введите имя"
-            aria-label="Имя получателя"
         >
 
         <div class="color-section">
 
-            <div class="color-label">
+            <div class="field-label">
                 Цвет фона
             </div>
 
@@ -394,6 +400,7 @@ function drawCard() {
         canvas.height
     );
 
+
     // Статичный дизайн открытки
 
     ctx.drawImage(
@@ -428,7 +435,7 @@ function drawCard() {
     ctx.font = `${fontSize}px "Pier5Display"`;
 
 
-    // Подгонка длинных имён
+    // Автоматическое уменьшение длинных имён
 
     while (
         ctx.measureText(recipient).width > maxWidth &&
@@ -506,7 +513,9 @@ async function changeTheme(themeName) {
         if (thisRequest !== requestId) return;
 
         showError(
-            "Не удалось загрузить выбранный шаблон."
+            "Не найден файл " +
+            themes[themeName].image.replace("./", "") +
+            ". Проверь название файла в GitHub."
         );
 
         console.error(error);
@@ -516,7 +525,7 @@ async function changeTheme(themeName) {
 }
 
 
-// Обновление имени
+// Обновление имени в реальном времени
 
 input.addEventListener("input", drawCard);
 

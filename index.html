@@ -1,6 +1,8 @@
 <!DOCTYPE html>
 <html lang="ru">
+
 <head>
+
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
@@ -22,9 +24,9 @@
 
 body {
     margin: 0;
-    background: #F0F0E5;
+    background: #FFFFFF;
     font-family: Arial, sans-serif;
-    color: #111111;
+    color: #000000;
 }
 
 .workspace {
@@ -39,48 +41,97 @@ body {
     width: 280px;
     flex-shrink: 0;
     padding: 20px;
+    background: #FFFFFF;
     border: 1px solid #D0D0C7;
     border-radius: 16px;
 }
 
 h1 {
     font-size: 24px;
-    line-height: 1.1;
-    margin: 0 0 24px;
-}
-
-label {
-    display: block;
-    font-size: 11px;
-    margin-bottom: 8px;
-    text-transform: uppercase;
-}
-
-input, button {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #D0D0C7;
-    border-radius: 10px;
-    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.2;
+    margin: 0 0 16px;
 }
 
 input {
-    background: transparent;
+    width: 100%;
+    padding: 14px;
+    background: #FFFFFF;
+    border: 1px solid #D0D0C7;
+    border-radius: 10px;
+    font-family: Arial, sans-serif;
+    font-size: 16px;
+    color: #000000;
+    outline: none;
 }
 
-button {
-    margin-top: 12px;
-    background: white;
-    border-radius: 30px;
+input:focus {
+    border-color: #000000;
+}
+
+.color-section {
+    margin-top: 24px;
+    margin-bottom: 24px;
+}
+
+.color-label {
+    font-size: 14px;
+    font-weight: 500;
+    margin-bottom: 14px;
+}
+
+.color-options {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.color-option {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 1px solid #00000015;
+    border-radius: 50%;
     cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.15s ease;
 }
 
-button:hover {
-    background: #FFCC00;
+.color-option:hover {
+    transform: scale(1.08);
 }
 
-button:disabled {
-    opacity: 0.5;
+.color-option.active {
+    outline: 1px solid #000000;
+    outline-offset: 4px;
+}
+
+.color-option:focus-visible {
+    outline: 2px solid #000000;
+    outline-offset: 4px;
+}
+
+.download-button {
+    width: 100%;
+    padding: 14px;
+    background: #FFFFFF;
+    border: 1px solid #D0D0C7;
+    border-radius: 30px;
+    font-size: 15px;
+    color: #000000;
+    cursor: pointer;
+    transition: background 0.2s ease,
+                color 0.2s ease;
+}
+
+.download-button:hover:not(:disabled) {
+    background: #000000;
+    color: #FFFFFF;
+    border-color: #000000;
+}
+
+.download-button:disabled {
+    opacity: 0.4;
     cursor: default;
 }
 
@@ -94,26 +145,34 @@ canvas {
     width: 100%;
     height: auto;
     border-radius: 16px;
-    box-shadow: 0 10px 40px #00000015;
+    box-shadow: 0 10px 40px #00000010;
 }
 
-#status {
-    font-size: 12px;
+.error-message {
+    display: none;
     margin-top: 12px;
+    font-size: 12px;
+    line-height: 1.4;
+    color: #FF4F5E;
 }
 
 @media (max-width: 768px) {
+
     .workspace {
         flex-direction: column;
         justify-content: center;
+        gap: 24px;
     }
 
-    .panel, .preview {
+    .panel,
+    .preview {
         width: 100%;
     }
+
 }
 
 </style>
+
 </head>
 
 <body>
@@ -122,9 +181,7 @@ canvas {
 
     <div class="panel">
 
-        <h1>Пирс 5 || Генератор открыток</h1>
-
-        <label for="name">Имя получателя</label>
+        <h1>Имя получателя</h1>
 
         <input
             id="name"
@@ -132,13 +189,75 @@ canvas {
             value="Александр"
             maxlength="50"
             autocomplete="off"
+            placeholder="Введите имя"
+            aria-label="Имя получателя"
         >
 
-        <button id="download" disabled>
+        <div class="color-section">
+
+            <div class="color-label">
+                Цвет фона
+            </div>
+
+            <div class="color-options">
+
+                <button
+                    type="button"
+                    class="color-option active"
+                    data-theme="light"
+                    style="background: #F1F3E0;"
+                    title="Светлый"
+                    aria-label="Светлый фон"
+                    aria-pressed="true"
+                ></button>
+
+                <button
+                    type="button"
+                    class="color-option"
+                    data-theme="purple"
+                    style="background: #8200FF;"
+                    title="Фиолетовый"
+                    aria-label="Фиолетовый фон"
+                    aria-pressed="false"
+                ></button>
+
+                <button
+                    type="button"
+                    class="color-option"
+                    data-theme="coral"
+                    style="background: #FF4F5E;"
+                    title="Коралловый"
+                    aria-label="Коралловый фон"
+                    aria-pressed="false"
+                ></button>
+
+                <button
+                    type="button"
+                    class="color-option"
+                    data-theme="orange"
+                    style="background: #FF9600;"
+                    title="Оранжевый"
+                    aria-label="Оранжевый фон"
+                    aria-pressed="false"
+                ></button>
+
+            </div>
+
+        </div>
+
+        <button
+            id="download"
+            class="download-button"
+            disabled
+        >
             Скачать PNG
         </button>
 
-        <div id="status">Загрузка...</div>
+        <div
+            id="error"
+            class="error-message"
+            role="alert"
+        ></div>
 
     </div>
 
@@ -161,17 +280,114 @@ const ctx = canvas.getContext("2d");
 
 const input = document.getElementById("name");
 const download = document.getElementById("download");
-const status = document.getElementById("status");
+const errorMessage = document.getElementById("error");
 
-const background = new Image();
+const colorButtons =
+    document.querySelectorAll(".color-option");
+
+
+// Цветовые темы открытки
+
+const themes = {
+
+    light: {
+        image: "./card-template-light.png",
+        background: "#F1F3E0",
+        text: "#000000"
+    },
+
+    purple: {
+        image: "./card-template-purple.png",
+        background: "#8200FF",
+        text: "#FFFFFF"
+    },
+
+    coral: {
+        image: "./card-template-coral.png",
+        background: "#FF4F5E",
+        text: "#FFFFFF"
+    },
+
+    orange: {
+        image: "./card-template-orange.png",
+        background: "#FF9600",
+        text: "#FFFFFF"
+    }
+
+};
+
+
+// Начальные параметры
+
+let currentTheme = "light";
 
 let ready = false;
+
+let requestId = 0;
+
+const images = {};
+
+
+// Загрузка изображения
+
+function loadImage(src) {
+
+    return new Promise((resolve, reject) => {
+
+        const image = new Image();
+
+        image.onload = () => resolve(image);
+
+        image.onerror = () => reject(
+            new Error("Не удалось загрузить " + src)
+        );
+
+        image.src = src;
+
+    });
+
+}
+
+
+// Отображение ошибки
+
+function showError(message) {
+
+    errorMessage.textContent = message;
+    errorMessage.style.display = "block";
+
+}
+
+function hideError() {
+
+    errorMessage.textContent = "";
+    errorMessage.style.display = "none";
+
+}
+
+
+// Отрисовка открытки
 
 function drawCard() {
 
     if (!ready) return;
 
+    const theme = themes[currentTheme];
+
+    const background = images[currentTheme];
+
+    if (!background) return;
+
     ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.fillStyle = theme.background;
+
+    ctx.fillRect(
         0,
         0,
         canvas.width,
@@ -188,51 +404,137 @@ function drawCard() {
         canvas.height
     );
 
+
     // Динамическое имя получателя
 
     const name = input.value
         .trim()
         .replace(/!+$/, "")
+        .trim()
         .toUpperCase();
 
     const recipient = (name || "ИМЯ") + "!";
+
 
     // Настройки типографики
 
     let fontSize = 96;
 
     const maxWidth = 950;
+
     const x = 64;
     const y = 261;
 
     ctx.font = `${fontSize}px "Pier5Display"`;
 
-    // Автоматическое уменьшение длинных имён
+
+    // Подгонка длинных имён
 
     while (
         ctx.measureText(recipient).width > maxWidth &&
         fontSize > 12
     ) {
+
         fontSize--;
 
         ctx.font = `${fontSize}px "Pier5Display"`;
+
     }
 
-    ctx.fillStyle = "#111111";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "alphabetic";
 
-    // Отображаем только имя
+    // Цвет имени зависит от выбранного фона
+
+    ctx.fillStyle = theme.text;
+
+    ctx.textAlign = "left";
+
+    ctx.textBaseline = "alphabetic";
 
     ctx.fillText(recipient, x, y);
 
 }
 
-// Обновление имени в реальном времени
+
+// Переключение цвета открытки
+
+async function changeTheme(themeName) {
+
+    const thisRequest = ++requestId;
+
+    ready = false;
+
+    download.disabled = true;
+
+    hideError();
+
+    currentTheme = themeName;
+
+    colorButtons.forEach(button => {
+
+        const active =
+            button.dataset.theme === themeName;
+
+        button.classList.toggle("active", active);
+
+        button.setAttribute(
+            "aria-pressed",
+            String(active)
+        );
+
+    });
+
+    try {
+
+        if (!images[themeName]) {
+
+            images[themeName] = await loadImage(
+                themes[themeName].image
+            );
+
+        }
+
+        if (thisRequest !== requestId) return;
+
+        ready = true;
+
+        drawCard();
+
+        download.disabled = false;
+
+    } catch (error) {
+
+        if (thisRequest !== requestId) return;
+
+        showError(
+            "Не удалось загрузить выбранный шаблон."
+        );
+
+        console.error(error);
+
+    }
+
+}
+
+
+// Обновление имени
 
 input.addEventListener("input", drawCard);
 
-// Скачивание открытки
+
+// Обработка цветовых переключателей
+
+colorButtons.forEach(button => {
+
+    button.addEventListener("click", () => {
+
+        changeTheme(button.dataset.theme);
+
+    });
+
+});
+
+
+// Скачивание PNG
 
 download.addEventListener("click", function() {
 
@@ -247,6 +549,8 @@ download.addEventListener("click", function() {
     link.download =
         "Pirs5_Birthday_" +
         (fileName || "Card") +
+        "_" +
+        currentTheme +
         ".png";
 
     link.href = canvas.toDataURL("image/png");
@@ -255,22 +559,16 @@ download.addEventListener("click", function() {
 
 });
 
-// Загрузка изображения и фирменного шрифта
+
+// Инициализация генератора
 
 async function initialize() {
 
+    colorButtons.forEach(button => {
+        button.disabled = true;
+    });
+
     try {
-
-        await new Promise((resolve, reject) => {
-
-            background.onload = resolve;
-            background.onerror = reject;
-
-            background.src = "./card-template-clean.png";
-
-        });
-
-        status.textContent = "Загрузка шрифта...";
 
         const fonts = await document.fonts.load(
             '96px "Pier5Display"',
@@ -278,22 +576,26 @@ async function initialize() {
         );
 
         if (!fonts.length) {
-            throw new Error("Шрифт не загружен");
+
+            throw new Error(
+                "Фирменный шрифт не загружен"
+            );
+
         }
 
         await document.fonts.ready;
 
-        ready = true;
+        await changeTheme("light");
 
-        drawCard();
-
-        download.disabled = false;
-
+        colorButtons.forEach(button => {
+            button.disabled = false;
+        });
 
     } catch (error) {
 
-        status.textContent =
-            "Ошибка загрузки изображения или шрифта";
+        showError(
+            "Не удалось загрузить фирменный шрифт."
+        );
 
         console.error(error);
 
@@ -306,4 +608,5 @@ initialize();
 </script>
 
 </body>
+
 </html>

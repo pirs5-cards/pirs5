@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Пирс 5 — Генератор открыток</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #F0F0E5;
+    font-family: Arial, sans-serif;
+    color: #111;
+}
+
+.workspace {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    padding: 24px;
+    min-height: 100vh;
+}
+
+.panel {
+    width: 280px;
+    flex-shrink: 0;
+    padding: 20px;
+    border: 1px solid #D0D0C7;
+    border-radius: 16px;
+}
+
+h1 {
+    font-size: 24px;
+    margin: 0 0 24px;
+}
+
+label {
+    display: block;
+    font-size: 11px;
+    margin-bottom: 8px;
+    text-transform: uppercase;
+}
+
+input, button {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #D0D0C7;
+    border-radius: 10px;
+    font-size: 15px;
+}
+
+input {
+    background: transparent;
+}
+
+button {
+    margin-top: 12px;
+    background: white;
+    border-radius: 30px;
+    cursor: pointer;
+}
+
+button:hover {
+    background: #FFCC00;
+}
+
+button:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.preview {
+    flex: 1;
+    min-width: 0;
+}
+
+canvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    box-shadow: 0 10px 40px #00000015;
+}
+
+#status {
+    font-size: 12px;
+    margin-top: 12px;
+}
+
+@media (max-width: 768px) {
+    .workspace {
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .panel, .preview {
+        width: 100%;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="workspace">
+
+    <div class="panel">
+        <h1>Пирс 5 || Генератор открыток</h1>
+
+        <label for="name">Имя получателя</label>
+
+        <input
+            id="name"
+            type="text"
+            value="Александр"
+            maxlength="50"
+        >
+
+        <button id="download" disabled>
+            Скачать PNG
+        </button>
+
+        <div id="status">Загрузка...</div>
+    </div>
+
+    <div class="preview">
+        <canvas
+            id="card"
+            width="1920"
+            height="1080"
+        ></canvas>
+    </div>
+
+</div>
+
+<script>
+
+const canvas = document.getElementById("card");
+const ctx = canvas.getContext("2d");
+const input = document.getElementById("name");
+const download = document.getElementById("download");
+const status = document.getElementById("status");
+
+const background = new Image();
+
+let backgroundReady = false;
+
+function drawCard() {
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    ctx.fillStyle = "#F0F0E5";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (backgroundReady) {
+        ctx.drawImage(background, 0, 0, 1920, 1080);
+    } else {
+        ctx.fillStyle = "#FFCC00";
+        ctx.fillRect(1100, 80, 740, 920);
+    }
+
+    const name = input.value.trim().toUpperCase();
+
+    const greeting = "С ДНЁМ РОЖДЕНИЯ,";
+    const recipient = name ? name + "!" : "";
+
+    let fontSize = 64;
+    const maxWidth = 850;
+
+    ctx.font = `${fontSize}px Arial`;
+
+    while (
+        ctx.measureText(greeting).width > maxWidth ||
+        ctx.measureText(recipient).width > maxWidth
+    ) {
+        fontSize--;
+        ctx.font = `${fontSize}px Arial`;
+    }
+
+    ctx.fillStyle = "#111111";
+    ctx.textBaseline = "top";
+
+    ctx.fillText(greeting, 180, 300);
+    ctx.fillText(recipient, 180, 300 + fontSize * 1.15);
+}
+
+background.onload = function() {
+    backgroundReady = true;
+    drawCard();
+    download.disabled = false;
+    status.textContent = "Готово";
+};
+
+background.onerror = function() {
+    drawCard();
+    download.disabled = false;
+    status.textContent = "Тестовый режим";
+};
+
+background.src = "card-template.png";
+
+input.addEventListener("input", drawCard);
+
+download.addEventListener("click", function() {
+
+    const link = document.createElement("a");
+
+    link.download =
+        "Pirs5_Birthday_" +
+        (input.value.trim() || "Card") +
+        ".png";
+
+    link.href = canvas.toDataURL("image/png");
+    link.click();
+
+});
+
+drawCard();
+
+</script>
+
+</body>
+</html>

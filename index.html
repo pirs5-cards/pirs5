@@ -3,9 +3,19 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>Пирс 5 — Генератор открыток</title>
 
 <style>
+
+@font-face {
+    font-family: "Pier5Display";
+    src: url("./ManropePier5-Display.otf") format("opentype");
+    font-weight: normal;
+    font-style: normal;
+    font-display: block;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -14,14 +24,14 @@ body {
     margin: 0;
     background: #F0F0E5;
     font-family: Arial, sans-serif;
-    color: #111;
+    color: #111111;
 }
 
 .workspace {
     display: flex;
     align-items: center;
     gap: 24px;
-    padding: 24px;
+    padding: 16px;
     min-height: 100vh;
 }
 
@@ -35,6 +45,7 @@ body {
 
 h1 {
     font-size: 24px;
+    line-height: 1.1;
     margin: 0 0 24px;
 }
 
@@ -101,6 +112,7 @@ canvas {
         width: 100%;
     }
 }
+
 </style>
 </head>
 
@@ -109,6 +121,7 @@ canvas {
 <div class="workspace">
 
     <div class="panel">
+
         <h1>Пирс 5 || Генератор открыток</h1>
 
         <label for="name">Имя получателя</label>
@@ -118,6 +131,7 @@ canvas {
             type="text"
             value="Александр"
             maxlength="50"
+            autocomplete="off"
         >
 
         <button id="download" disabled>
@@ -125,14 +139,17 @@ canvas {
         </button>
 
         <div id="status">Загрузка...</div>
+
     </div>
 
     <div class="preview">
+
         <canvas
             id="card"
-            width="1920"
-            height="1080"
+            width="1536"
+            height="864"
         ></canvas>
+
     </div>
 
 </div>
@@ -141,85 +158,151 @@ canvas {
 
 const canvas = document.getElementById("card");
 const ctx = canvas.getContext("2d");
+
 const input = document.getElementById("name");
 const download = document.getElementById("download");
 const status = document.getElementById("status");
 
 const background = new Image();
 
-let backgroundReady = false;
+let ready = false;
 
 function drawCard() {
 
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (!ready) return;
 
-    ctx.fillStyle = "#F0F0E5";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
 
-    if (backgroundReady) {
-        ctx.drawImage(background, 0, 0, 1920, 1080);
-    } else {
-        ctx.fillStyle = "#FFCC00";
-        ctx.fillRect(1100, 80, 740, 920);
-    }
+    // Статичный дизайн открытки
 
-    const name = input.value.trim().toUpperCase();
+    ctx.drawImage(
+        background,
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
 
-    const greeting = "С ДНЁМ РОЖДЕНИЯ,";
-    const recipient = name ? name + "!" : "";
+    // Динамическое имя получателя
 
-    let fontSize = 64;
-    const maxWidth = 850;
+    const name = input.value
+        .trim()
+        .replace(/!+$/, "")
+        .toUpperCase();
 
-    ctx.font = `${fontSize}px Arial`;
+    const recipient = (name || "ИМЯ") + "!";
+
+    // Настройки типографики
+
+    let fontSize = 96;
+
+    const maxWidth = 950;
+    const x = 64;
+    const y = 261;
+
+    ctx.font = `${fontSize}px "Pier5Display"`;
+
+    // Автоматическое уменьшение длинных имён
 
     while (
-        ctx.measureText(greeting).width > maxWidth ||
-        ctx.measureText(recipient).width > maxWidth
+        ctx.measureText(recipient).width > maxWidth &&
+        fontSize > 12
     ) {
         fontSize--;
-        ctx.font = `${fontSize}px Arial`;
+
+        ctx.font = `${fontSize}px "Pier5Display"`;
     }
 
     ctx.fillStyle = "#111111";
-    ctx.textBaseline = "top";
+    ctx.textAlign = "left";
+    ctx.textBaseline = "alphabetic";
 
-    ctx.fillText(greeting, 180, 300);
-    ctx.fillText(recipient, 180, 300 + fontSize * 1.15);
+    // Отображаем только имя
+
+    ctx.fillText(recipient, x, y);
+
 }
 
-background.onload = function() {
-    backgroundReady = true;
-    drawCard();
-    download.disabled = false;
-    status.textContent = "Готово";
-};
-
-background.onerror = function() {
-    drawCard();
-    download.disabled = false;
-    status.textContent = "Тестовый режим";
-};
-
-background.src = "card-template.png";
+// Обновление имени в реальном времени
 
 input.addEventListener("input", drawCard);
 
+// Скачивание открытки
+
 download.addEventListener("click", function() {
+
+    if (!ready) return;
 
     const link = document.createElement("a");
 
+    const fileName = input.value
+        .trim()
+        .replace(/[\\/:*?"<>|]/g, "_");
+
     link.download =
         "Pirs5_Birthday_" +
-        (input.value.trim() || "Card") +
+        (fileName || "Card") +
         ".png";
 
     link.href = canvas.toDataURL("image/png");
+
     link.click();
 
 });
 
-drawCard();
+// Загрузка изображения и фирменного шрифта
+
+async function initialize() {
+
+    try {
+
+        await new Promise((resolve, reject) => {
+
+            background.onload = resolve;
+            background.onerror = reject;
+
+            background.src = "./card-template-clean.png";
+
+        });
+
+        status.textContent = "Загрузка шрифта...";
+
+        const fonts = await document.fonts.load(
+            '96px "Pier5Display"',
+            "АЛЕКСАНДР!"
+        );
+
+        if (!fonts.length) {
+            throw new Error("Шрифт не загружен");
+        }
+
+        await document.fonts.ready;
+
+        ready = true;
+
+        drawCard();
+
+        download.disabled = false;
+
+        status.textContent = "Готово";
+
+    } catch (error) {
+
+        status.textContent =
+            "Ошибка загрузки изображения или шрифта";
+
+        console.error(error);
+
+    }
+
+}
+
+initialize();
 
 </script>
 
